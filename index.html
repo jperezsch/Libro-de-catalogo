@@ -799,6 +799,16 @@
   #cb-tabla .cb-dest{background:#fff3c4;font-weight:600;border-left:2px solid #e0a800;border-right:2px solid #e0a800;}
   #cb-tabla th.cb-dest{background:#ffe27a;}
   #cb-marcar.activo,#et-marcar.activo{background:var(--accent,#2f6f4f);color:#fff;}
+  #cb-lista{display:flex;flex-direction:column;gap:4px;margin:8px 0;}
+  .cb-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:3px 8px 3px 10px;background:#fffdf8;font-size:14px;}
+  .cb-item .cb-n{color:var(--ink-soft);min-width:18px;}
+  .cb-item .cb-it{flex:1;min-width:0;overflow-wrap:anywhere;}
+  .cb-item .cb-cond{display:inline-block;margin-left:8px;color:#6b4a00;background:#fff7d6;border:1px solid #d9b83a;border-radius:10px;padding:0 7px;font-size:12px;}
+  .cb-item button.btn.small{padding:0 8px;font-size:14px;}
+  .cb-vermarc,.cb-fila-chk label{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:6px;white-space:nowrap;font-size:14px;}
+  .cb-vermarc{margin-left:14px;}
+  .cb-vermarc input,.cb-fila-chk label input{width:auto !important;flex:none;margin:0;}
+  #cb-msg ul{margin:4px 0 0 18px;padding:0;} #cb-msg p{margin:0;}
   #pend-tabla th,#pend-tabla td,#cb-tabla th,#cb-tabla td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;}
   #pend-tabla .pend-rep{color:#a3261c;font-weight:600;}
   .aviso-limitado .aviso-texto{font-weight:400;}
@@ -1332,8 +1342,8 @@
       </details>
       <details class="subbloque-gest" id="sub-bloque">
         <summary>Correcciones en bloque <button type="button" class="ayuda-btn" data-ayuda="ayuda-bloque" aria-label="Ayuda" title="Ayuda">?</button></summary>
-        <div class="ayuda-panel oculto" id="ayuda-bloque">Cambia un mismo campo en muchos registros a la vez, por ejemplo para fijar la ubicación en la colección de todo un lote. Se hace en tres pasos: elegir los registros (con búsqueda, colección, sesión de ingreso o de edición, archivo de origen y condición sobre el valor actual), elegir el campo y el dato nuevo, y revisar cuántos cambiarían antes de aplicar. Un zip de respaldo previo queda marcado por defecto.</div>
-        <p class="nota">Cambia un mismo campo en muchos registros a la vez, por ejemplo para fijar la ubicación en la colección de todo un lote. Sigue tres pasos: elige los registros, elige el campo y el dato nuevo, y revisa el resumen antes de aplicar.</p>
+        <div class="ayuda-panel oculto" id="ayuda-bloque">Cambia uno o varios campos en muchos registros a la vez, por ejemplo para fijar la ubicación y el destino de todo un lote. Se hace en tres pasos: elegir y marcar los registros (con búsqueda, colección, sesión de ingreso o de edición y archivo de origen); armar una lista de correcciones, agregando de a una el campo y su dato nuevo, y revisar cuántos registros cambiarían antes de aplicar todas juntas. Cada corrección puede llevar una condición sobre el valor actual de su campo (solo si está vacío, solo si ya tiene valor, o solo si es igual a un texto). Los registros marcados se mantienen aunque cambies los filtros, y después de aplicar siguen marcados por si quieres armar otra lista. Un zip de respaldo previo queda marcado por defecto.</div>
+        <p class="nota">Cambia uno o varios campos en muchos registros a la vez. Sigue tres pasos: marca los registros, arma la lista de correcciones (campo y dato nuevo) y revisa el resumen antes de aplicarlas todas juntas.</p>
         <h4>1. Elegir los registros</h4>
         <div class="grid">
           <div class="campo opc"><div class="lbl"><span class="name">Buscar</span></div><input class="nav" id="cb-buscar" autocomplete="off" placeholder="Campo, entrada, catálogo, taxón, localidad, colector…"></div>
@@ -1341,20 +1351,27 @@
           <div class="campo opc"><div class="lbl"><span class="name">Sesión de ingreso</span></div><select class="nav" id="cb-sesion"></select></div>
           <div class="campo opc"><div class="lbl"><span class="name">Sesión de edición</span></div><select class="nav" id="cb-sesion-ed"></select></div>
           <div class="campo opc"><div class="lbl"><span class="name">Archivo de origen (importados desde)</span></div><select class="nav" id="cb-origen"></select><div class="nota">Nombre del archivo (zip, planilla o carpeta) con el que entró el registro. «Cualquiera» incluye también los ingresados a mano.</div></div>
-          <div class="campo opc"><div class="lbl"><span class="name">Según el campo que cambiarás</span></div><select class="nav" id="cb-solo"><option value="">Cualquier valor actual</option><option value="vacio">Solo los que lo tienen vacío</option><option value="conValor">Solo los que ya tienen algún valor</option></select></div>
-          <div class="campo opc"><div class="lbl"><span class="name">Solo si el valor actual del campo es</span></div><input class="nav" id="cb-actual" autocomplete="off" placeholder="Texto exacto (sin distinguir mayúsculas ni tildes)"></div>
         </div>
         <div class="barra-botones">
           <button type="button" class="btn secundario small" id="cb-marcar">Marcar todos</button>
+          <label class="cb-vermarc"><input type="checkbox" id="cb-vermarc"> Ver solo los marcados</label>
         </div>
         <p class="nota" id="cb-cuenta"></p>
         <div id="cb-tabla"></div>
-        <h4>2. Campo y dato nuevo</h4>
+        <h4>2. Lista de correcciones</h4>
+        <p class="nota">Elige un campo y su dato nuevo, y pulsa «Agregar a la lista». Repite con otros campos: todas se aplican juntas a los registros marcados.</p>
         <div class="imp-fila-opc mv-fila"><div><label>Campo que se cambia</label><div class="combo" id="cb-campo" data-tipo="cb" data-id="cb-campo" data-valor=""><button type="button" class="combo-btn">Elige un campo…</button></div></div><div><label>Dato nuevo</label><span id="cb-valor-cont"></span></div></div>
-        <div class="imp-fila-opc"><label><input type="checkbox" id="cb-vaciar"> Dejar el campo vacío (borrar el dato)</label><label><input type="checkbox" id="cb-respaldo" checked> Descargar un zip de respaldo antes de aplicar</label></div>
+        <div class="imp-fila-opc cb-fila-chk">
+          <label><input type="checkbox" id="cb-vaciar"> Dejar el campo vacío (borrar el dato)</label>
+          <label>Aplicar solo si el valor actual <select class="nav" id="cb-solo"><option value="">es cualquiera</option><option value="vacio">está vacío</option><option value="conValor">ya tiene algún valor</option><option value="igual">es igual a…</option></select></label>
+          <input class="nav oculto" id="cb-actual" autocomplete="off" placeholder="Texto exacto (sin distinguir mayúsculas ni tildes)">
+        </div>
+        <div class="barra-botones"><button type="button" class="btn secundario" id="cb-agregar">Agregar a la lista</button></div>
+        <div id="cb-lista"></div>
         <h4>3. Revisar y aplicar</h4>
+        <div class="imp-fila-opc cb-fila-chk"><label><input type="checkbox" id="cb-respaldo" checked> Descargar un zip de respaldo antes de aplicar</label></div>
         <div class="barra-botones"><button type="button" class="btn secundario" id="cb-ver">Ver cuántos cambiarían</button><button type="button" class="btn" id="cb-aplicar" disabled>Aplicar</button></div>
-        <p class="nota" id="cb-msg"></p>
+        <div class="nota" id="cb-msg"></div>
       </details>
       <details class="subbloque-gest" id="sub-etiquetas">
         <summary>Etiquetas automáticas <button type="button" class="ayuda-btn" data-ayuda="ayuda-etiquetas" aria-label="Ayuda" title="Ayuda">?</button></summary>
@@ -1628,7 +1645,7 @@
 <script>
 (function(){
 "use strict";
-var APP_VERSION = "v0.9.103";
+var APP_VERSION = "v0.9.104";
 var LS_PREFIX = "libroCatalogo_";
 var DB_NAME = "libroCatalogoDB", DB_STORE = "registros";
 
@@ -10633,10 +10650,16 @@ function iniciarMover(){
 iniciarMover();
 function iniciarBloque(){
   var det=document.getElementById("sub-bloque"); if(!det) return;
-  var sel=new Set(), tCuenta=null, plan=null;
+  // sel = registros marcados (por id); se mantienen aunque cambien los filtros o los valores de los registros.
+  // lista = correcciones por aplicar {k, l, v, solo, act}; se aplican todas juntas a los marcados.
+  var sel=new Set(), tCuenta=null, plan=null, lista=[];
   var $=function(i){ return document.getElementById(i); };
+  var CAMPOS_CATALOGO=["catalogo","institucionAcronimo","coleccionAcronimo"];
   var campoK=function(){ return $("cb-campo").getAttribute("data-valor"); };
-  function campoActual(){ var k=campoK(); return k ? moverApi.campos().filter(function(o){ return o.k===k; })[0] : null; }
+  function campoPorK(k){ return k ? moverApi.campos().filter(function(o){ return o.k===k; })[0] : null; }
+  function campoActual(){ return campoPorK(campoK()); }
+  function valorActual(r,k){ var v=moverApi.getV(r,k); return String(v==null?"":v).trim(); }
+  function invalidar(){ plan=null; $("cb-aplicar").disabled=true; $("cb-msg").textContent=""; }
   function llenarSelect(id, vals, todas){
     var el=$(id), previo=el.value;
     el.innerHTML='<option value="">'+todas+'</option>'+vals.map(function(v){ return '<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>'; }).join("");
@@ -10649,39 +10672,47 @@ function iniciarBloque(){
     var arch={}; registros.forEach(function(r){ var a=r.origenImportacion && r.origenImportacion.archivo; if(a) arch[a]=1; });
     llenarSelect("cb-origen", Object.keys(arch).sort(), "Cualquiera");
   }
+  // Filtros de elección de registros: no dependen del campo que se corrige.
   function filtrados(){
-    var q=$("cb-buscar").value.trim(), col=$("cb-coleccion").value, se=$("cb-sesion").value, sed=$("cb-sesion-ed").value, org=$("cb-origen").value, solo=$("cb-solo").value, act=normTxt($("cb-actual").value), k=campoK();
+    var q=$("cb-buscar").value.trim(), col=$("cb-coleccion").value, se=$("cb-sesion").value, sed=$("cb-sesion-ed").value, org=$("cb-origen").value;
     return registros.filter(function(r){
       if(q && !registroCoincideFiltro(r,q)) return false;
       if(col && coleccionDeRegistro(r)!==col) return false;
       if(se && sesionDeRegistro(r)!==se) return false;
       if(sed && sesionEdicionDeRegistro(r)!==sed) return false;
       if(org && !(r.origenImportacion && r.origenImportacion.archivo===org)) return false;
-      if(k){
-        var v=String(moverApi.getV(r,k)==null?"":moverApi.getV(r,k)).trim();
-        if(solo==="vacio" && v!=="") return false;
-        if(solo==="conValor" && v==="") return false;
-        if(act && normTxt(v)!==act) return false;
-      }
       return true;
     });
   }
+  function marcados(){ return registros.filter(function(r){ return sel.has(r.id); }); }
+  function vista(){ return $("cb-vermarc").checked ? marcados() : filtrados(); }
+  function textoCuenta(vis){
+    var tot=marcados().length, enVista=0;
+    vis.forEach(function(r){ if(sel.has(r.id)) enVista++; });
+    if($("cb-vermarc").checked) return tot ? "Se muestran los "+pl(tot,"registro marcado","registros marcados")+", sin aplicar los filtros." : "Aún no hay registros marcados.";
+    return pl(vis.length,"registro coincide","registros coinciden")+" con los filtros; "+pl(enVista,"marcado","marcados")+" entre ellos. Marcados en total: "+tot+(tot>enVista?" (los que no se ven por los filtros también se corregirán)":"")+".";
+  }
+  function columnas(){
+    var cols=lista.map(function(c){ return {k:c.k,l:c.l}; }), o=campoActual();
+    if(o && !cols.some(function(c){ return c.k===o.k; })) cols.push({k:o.k,l:o.l});
+    return cols;
+  }
   function pintar(){
-    plan=null; $("cb-aplicar").disabled=true;
-    var lista=filtrados(), k=campoK(), o=campoActual(), marc=0;
-    lista.forEach(function(r){ if(sel.has(r.id)) marc++; });
-    $("cb-cuenta").textContent=lista.length+" registro(s) coinciden con los filtros; "+marc+" marcado(s) entre ellos"+(sel.size>marc?" ("+sel.size+" en total, incluidos algunos que ahora no coinciden)":"")+(!k && ($("cb-actual").value.trim()||$("cb-solo").value) ? ". Elige el campo (paso 2) para que se apliquen los filtros según el campo":"")+".";
-    var h='<table><thead><tr><th></th><th>N.º de catálogo o de campo</th><th>Nombre</th><th>Localidad</th>'+(o?'<th class="cb-dest">'+escapeHtml(o.l)+' (actual)</th>':'')+'</tr></thead><tbody>';
-    lista.slice(0,200).forEach(function(r){
+    invalidar();
+    var vis=vista(), cols=columnas();
+    $("cb-cuenta").textContent=textoCuenta(vis);
+    var h='<table><thead><tr><th></th><th>N.º de catálogo o de campo</th><th>Nombre</th><th>Localidad</th>'+cols.map(function(c){ return '<th class="cb-dest">'+escapeHtml(c.l)+' (actual)</th>'; }).join("")+'</tr></thead><tbody>';
+    vis.slice(0,200).forEach(function(r){
       var et=etiquetaRegistro(r);
-      h+='<tr><td><input type="checkbox" class="cb-chk" data-id="'+r.id+'"'+(sel.has(r.id)?' checked':'')+'></td><td>'+escapeHtml(construirCatalogoCompleto(r)||(r.numeroCampo?"campo "+r.numeroCampo:"sin número"))+iconosArchivos(r)+'</td><td>'+escapeHtml(et.nombreVigente||"")+'</td><td>'+escapeHtml(r.localidad||r.localidadVerbatim||"")+'</td>'+(o?'<td class="cb-dest">'+escapeHtml(String(moverApi.getV(r,k)==null?"":moverApi.getV(r,k)))+'</td>':'')+'</tr>';
+      h+='<tr><td><input type="checkbox" class="cb-chk" data-id="'+r.id+'"'+(sel.has(r.id)?' checked':'')+'></td><td>'+escapeHtml(construirCatalogoCompleto(r)||(r.numeroCampo?"campo "+r.numeroCampo:"sin número"))+iconosArchivos(r)+'</td><td>'+escapeHtml(et.nombreVigente||"")+'</td><td>'+escapeHtml(r.localidad||r.localidadVerbatim||"")+'</td>'+cols.map(function(c){ return '<td class="cb-dest">'+escapeHtml(valorActual(r,c.k))+'</td>'; }).join("")+'</tr>';
     });
-    h+='</tbody></table>'+(lista.length>200?'<p class="nota">Se muestran 200 de '+lista.length+'. «Marcar todos» marca los '+lista.length+'.</p>':'');
-    var btnM=$("cb-marcar"); btnM.classList.toggle("activo", lista.length>0 && marc===lista.length);
-    $("cb-tabla").innerHTML=lista.length?h:'<p class="nota">Ningún registro coincide con los filtros.</p>';
-    $("cb-msg").textContent="";
+    h+='</tbody></table>'+(vis.length>200?'<p class="nota">Se muestran 200 de '+vis.length+'. «Marcar todos» marca los '+vis.length+'.</p>':'');
+    var btnM=$("cb-marcar"); btnM.classList.toggle("activo", vis.length>0 && vis.every(function(r){ return sel.has(r.id); }));
+    $("cb-tabla").innerHTML=vis.length?h:'<p class="nota">'+($("cb-vermarc").checked?'No hay registros marcados.':'Ningún registro coincide con los filtros.')+'</p>';
   }
   function programar(){ clearTimeout(tCuenta); tCuenta=setTimeout(pintar,200); }
+  // ---- constructor de una corrección (campo, dato nuevo, condición)
+  function actualizarCond(){ $("cb-actual").classList.toggle("oculto", $("cb-solo").value!=="igual"); }
   function ponerControlValor(){
     var o=campoActual(), cont=$("cb-valor-cont"), h;
     if(!o){ cont.innerHTML='<input class="nav" id="cb-valor" disabled placeholder="Primero elige el campo">'; return; }
@@ -10690,10 +10721,14 @@ function iniciarBloque(){
     else if(o.tipo==="hora") h='<input class="nav" id="cb-valor" type="time">';
     else h='<input class="nav" id="cb-valor" autocomplete="off" placeholder="Dato que se aplicará">';
     cont.innerHTML=h;
-    var inp=$("cb-valor"), cambio=function(){ plan=null; $("cb-aplicar").disabled=true; $("cb-msg").textContent=""; };
-    inp.addEventListener("input",cambio); inp.addEventListener("change",cambio);
+    var inp=$("cb-valor"); inp.disabled=$("cb-vaciar").checked;
+    inp.addEventListener("input",invalidar); inp.addEventListener("change",invalidar);
   }
-  cbCampoCambio=function(){ ponerControlValor(); pintar(); };
+  function limpiarConstructor(){
+    var el=$("cb-campo"); el.setAttribute("data-valor",""); el.querySelector(".combo-btn").textContent="Elige un campo…";
+    $("cb-vaciar").checked=false; $("cb-solo").value=""; $("cb-actual").value=""; actualizarCond(); ponerControlValor();
+  }
+  cbCampoCambio=function(){ $("cb-solo").value=""; $("cb-actual").value=""; actualizarCond(); ponerControlValor(); pintar(); };
   function validar(o,v){
     if(v==="") return "";
     if(o.tipo==="fecha"){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if(!m) return "La fecha debe ser AAAA-MM-DD."; var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])); if(d.getUTCMonth()!==+m[2]-1) return "Esa fecha no existe."; }
@@ -10702,54 +10737,116 @@ function iniciarBloque(){
     else if(o.tipo==="lat"||o.tipo==="lng"){ var n=parseFloat(v.replace(",",".")); if(!/^-?\d+([.,]\d+)?$/.test(v) || Math.abs(n)>(o.tipo==="lat"?90:180)) return "Escribe grados decimales dentro del rango ("+(o.tipo==="lat"?"-90 a 90":"-180 a 180")+")."; }
     return "";
   }
-  function calcular(){
+  function leerCorreccion(){
     var o=campoActual(); if(!o) return {error:"Elige el campo que quieres cambiar."};
-    var vac=$("cb-vaciar").checked, v=vac ? "" : String($("cb-valor").value||"").trim();
+    var vac=$("cb-vaciar").checked, v=vac ? "" : String(($("cb-valor")||{}).value||"").trim();
     if(!vac && v==="") return {error:"Escribe el dato nuevo, o marca «Dejar el campo vacío»."};
     var inval=validar(o,v); if(inval) return {error:inval};
-    var objetivo=filtrados().filter(function(r){ return sel.has(r.id); });
-    if(!objetivo.length) return {error:"Marca al menos un registro entre los que coinciden con los filtros."};
-    var cambian=objetivo.filter(function(r){ var a=moverApi.getV(r,o.k); return String(a==null?"":a).trim()!==v; });
-    if(["catalogo","institucionAcronimo","coleccionAcronimo"].indexOf(o.k)>-1){
-      var ids={}; cambian.forEach(function(r){ ids[r.id]=1; });
-      var claves={}; registros.concat(pendientesCarpeta||[]).forEach(function(r){ if(ids[r.id]) return; var c=claveCatalogo(r); if(c) claves[c]=1; });
-      var dup=0; cambian.forEach(function(r){ var c=clonar(r); moverApi.setV(c,o.k,v); var cl=claveCatalogo(c); if(cl){ if(claves[cl]) dup++; else claves[cl]=1; } });
-      if(dup) return {error:"No se puede aplicar: "+dup+" registro(s) quedarían con un N.º de catálogo repetido. Los dos acrónimos y el número, en conjunto, deben ser únicos."};
-    }
-    return {o:o, v:v, vac:vac, cambian:cambian, iguales:objetivo.length-cambian.length, total:objetivo.length};
+    var solo=$("cb-solo").value, act=String($("cb-actual").value||"").trim();
+    if(solo==="igual" && !act) return {error:"Escribe el valor actual que debe tener el campo, o elige otra condición."};
+    return {c:{k:o.k, l:o.l, v:v, solo:solo, act:solo==="igual"?act:""}};
   }
-  det.addEventListener("toggle", function(){ if(det.open){ llenar(); ponerControlValor(); pintar(); } });
-  ["cb-coleccion","cb-sesion","cb-sesion-ed","cb-origen","cb-solo"].forEach(function(id){ $(id).addEventListener("change", pintar); });
-  ["cb-buscar","cb-actual"].forEach(function(id){ $(id).addEventListener("input", programar); });
+  function hayPendiente(){ return !!campoActual() && ($("cb-vaciar").checked || String(($("cb-valor")||{}).value||"").trim()!==""); }
+  function textoCond(c){ return c.solo==="vacio" ? "solo si está vacío" : c.solo==="conValor" ? "solo si ya tiene valor" : c.solo==="igual" ? "solo si es «"+c.act+"»" : ""; }
+  function pintarLista(){
+    var el=$("cb-lista");
+    if(!lista.length){ el.innerHTML='<p class="nota">La lista está vacía. Las correcciones que agregues aparecerán aquí.</p>'; return; }
+    el.innerHTML=lista.map(function(c,i){ var cond=textoCond(c);
+      return '<div class="cb-item"><span class="cb-n">'+(i+1)+'.</span><span class="cb-it"><strong>'+escapeHtml(c.l)+'</strong> → '+(c.v===""?'<em>(vacío)</em>':'«'+escapeHtml(c.v)+'»')+(cond?'<span class="cb-cond">'+escapeHtml(cond)+'</span>':'')+'</span><button type="button" class="btn tenue small" data-cb-ed="'+i+'" title="Editar esta corrección" aria-label="Editar">✎</button><button type="button" class="btn tenue small" data-cb-q="'+i+'" title="Quitar de la lista" aria-label="Quitar">✕</button></div>'; }).join("");
+  }
+  // Agrega la corrección del constructor a la lista; si el campo ya estaba, la reemplaza. Devuelve la corrección o null.
+  function agregar(){
+    var r=leerCorreccion(); if(r.error){ invalidar(); $("cb-msg").textContent=r.error; return null; }
+    var c=r.c, i=-1; lista.forEach(function(x,j){ if(x.k===c.k) i=j; });
+    if(i>-1) lista[i]=c; else lista.push(c);
+    limpiarConstructor(); pintarLista(); pintar();
+    if(i>-1) $("cb-msg").textContent="La corrección anterior de «"+c.l+"» se reemplazó por la nueva.";
+    return c;
+  }
+  function calcular(){
+    if(!lista.length) return {error:"La lista de correcciones está vacía. Agrega al menos una (paso 2)."};
+    var objetivo=marcados();
+    if(!objetivo.length) return {error:"Marca al menos un registro (paso 1)."};
+    var items=lista.map(function(c){
+      var cambian=[], iguales=0, omitidos=0, ids={};
+      objetivo.forEach(function(r){
+        var a=valorActual(r,c.k);
+        if((c.solo==="vacio" && a!=="") || (c.solo==="conValor" && a==="") || (c.solo==="igual" && normTxt(a)!==normTxt(c.act))){ omitidos++; return; }   // la condición mira el valor previo a todas las correcciones
+        if(a===c.v) iguales++; else { cambian.push(r); ids[r.id]=1; }
+      });
+      return {c:c, cambian:cambian, ids:ids, iguales:iguales, omitidos:omitidos};
+    });
+    var uni={}; items.forEach(function(it){ it.cambian.forEach(function(r){ uni[r.id]=r; }); });
+    var itemsCat=items.filter(function(it){ return CAMPOS_CATALOGO.indexOf(it.c.k)>-1 && it.cambian.length; });
+    if(itemsCat.length){   // el N.º de catálogo resultante de todas las correcciones juntas no puede repetirse
+      var tocados={}; itemsCat.forEach(function(it){ it.cambian.forEach(function(r){ tocados[r.id]=r; }); });
+      var claves={}; registros.concat(pendientesCarpeta||[]).forEach(function(r){ if(tocados[r.id]) return; var c=claveCatalogo(r); if(c) claves[c]=1; });
+      var dup=0;
+      Object.keys(tocados).forEach(function(id){
+        var c=clonar(tocados[id]); itemsCat.forEach(function(it){ if(it.ids[id]) moverApi.setV(c,it.c.k,it.c.v); });
+        var cl=claveCatalogo(c); if(cl){ if(claves[cl]) dup++; else claves[cl]=1; }
+      });
+      if(dup) return {error:"No se puede aplicar: "+pl(dup,"registro quedaría","registros quedarían")+" con un N.º de catálogo repetido. Los dos acrónimos y el número, en conjunto, deben ser únicos."};
+    }
+    return {items:items, uni:uni, nMod:Object.keys(uni).length, total:objetivo.length};
+  }
+  det.addEventListener("toggle", function(){ if(det.open){ llenar(); ponerControlValor(); pintarLista(); pintar(); } });
+  ["cb-coleccion","cb-sesion","cb-sesion-ed","cb-origen","cb-vermarc"].forEach(function(id){ $(id).addEventListener("change", pintar); });
+  $("cb-buscar").addEventListener("input", programar);
+  $("cb-solo").addEventListener("change", function(){ actualizarCond(); invalidar(); });
+  $("cb-actual").addEventListener("input", invalidar);
   $("cb-tabla").addEventListener("change", function(e){
     var t=e.target; if(!t.classList.contains("cb-chk")) return;
     if(t.checked) sel.add(t.getAttribute("data-id")); else sel.delete(t.getAttribute("data-id"));
-    plan=null; $("cb-aplicar").disabled=true;
-    var lista=filtrados(), marc=0; lista.forEach(function(r){ if(sel.has(r.id)) marc++; });
-    $("cb-cuenta").textContent=lista.length+" registro(s) coinciden con los filtros; "+marc+" marcado(s) entre ellos.";
+    invalidar(); $("cb-cuenta").textContent=textoCuenta(vista());
+    var btnM=$("cb-marcar"), vis=vista(); btnM.classList.toggle("activo", vis.length>0 && vis.every(function(r){ return sel.has(r.id); }));
   });
-  $("cb-marcar").addEventListener("click", function(){ var l=filtrados(), todos=l.length>0 && l.every(function(r){ return sel.has(r.id); }); l.forEach(function(r){ if(todos) sel.delete(r.id); else sel.add(r.id); }); pintar(); });
-    $("cb-vaciar").addEventListener("change", function(){ var v=$("cb-valor"); if(v) v.disabled=this.checked; plan=null; $("cb-aplicar").disabled=true; });
+  $("cb-marcar").addEventListener("click", function(){ var l=vista(), todos=l.length>0 && l.every(function(r){ return sel.has(r.id); }); l.forEach(function(r){ if(todos) sel.delete(r.id); else sel.add(r.id); }); pintar(); });
+  $("cb-vaciar").addEventListener("change", function(){ var v=$("cb-valor"); if(v) v.disabled=this.checked; invalidar(); });
+  $("cb-agregar").addEventListener("click", function(){ agregar(); });
+  $("cb-lista").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-cb-q")){ lista.splice(parseInt(b.getAttribute("data-cb-q"),10),1); pintarLista(); pintar(); return; }
+    if(b.hasAttribute("data-cb-ed")){   // devuelve la corrección al constructor para editarla
+      var c=lista.splice(parseInt(b.getAttribute("data-cb-ed"),10),1)[0]; if(!c) return;
+      var el=$("cb-campo"); el.setAttribute("data-valor",c.k); el.querySelector(".combo-btn").textContent=c.l; ponerControlValor();
+      $("cb-vaciar").checked=(c.v===""); $("cb-valor").disabled=(c.v===""); if(c.v!=="") $("cb-valor").value=c.v;
+      $("cb-solo").value=c.solo; $("cb-actual").value=c.act; actualizarCond();
+      pintarLista(); pintar(); return;
+    }
+  });
   $("cb-ver").addEventListener("click", function(){
     if(modoAcceso!=="admin") return;
+    var aviso="";
+    if(hayPendiente()){   // el dato escrito y no agregado entra solo a la lista
+      var nueva=agregar(); if(!nueva) return;
+      aviso="Se agregó a la lista la corrección de «"+nueva.l+"» que estaba sin agregar. ";
+    }
     plan=calcular(); var m=$("cb-msg");
-    if(plan.error){ m.textContent=plan.error; $("cb-aplicar").disabled=true; plan=null; return; }
-    var ej=plan.cambian.slice(0,3).map(function(r){ var a=moverApi.getV(r,plan.o.k); return "«"+(a==null||String(a)===""?"vacío":a)+"» → «"+(plan.v||"vacío")+"»"; }).join(", ");
-    m.textContent=plan.cambian.length+" de "+plan.total+" registro(s) marcados cambiarían el campo «"+plan.o.l+"»"+(ej?" (por ejemplo "+ej+")":"")+(plan.iguales?"; "+plan.iguales+" ya tienen ese valor":"")+".";
-    $("cb-aplicar").disabled=!plan.cambian.length;
+    if(plan.error){ m.textContent=aviso+plan.error; $("cb-aplicar").disabled=true; plan=null; return; }
+    var h='<p>'+escapeHtml(aviso)+pl(plan.nMod,"registro","registros")+" de "+plan.total+" marcados se modificarían ("+pl(plan.items.length,"corrección","correcciones")+" en la lista):</p><ul>";
+    plan.items.forEach(function(it){
+      var ej=it.cambian.slice(0,2).map(function(r){ var a=valorActual(r,it.c.k); return "«"+escapeHtml(a===""?"vacío":a)+"» → «"+escapeHtml(it.c.v||"vacío")+"»"; }).join(", ");
+      h+='<li><strong>'+escapeHtml(it.c.l)+'</strong> → '+(it.c.v===""?'(vacío)':'«'+escapeHtml(it.c.v)+'»')+': '+pl(it.cambian.length,"cambia","cambian")+(it.iguales?"; "+pl(it.iguales,"ya tiene","ya tienen")+" ese valor":"")+(it.omitidos?"; "+pl(it.omitidos,"no cumple","no cumplen")+" la condición":"")+(ej?" (por ejemplo "+ej+")":"")+'.</li>';
+    });
+    m.innerHTML=h+'</ul>';
+    $("cb-aplicar").disabled=!plan.nMod;
   });
   $("cb-aplicar").addEventListener("click", function(){
-    if(modoAcceso!=="admin" || !plan || !plan.cambian.length) return;
-    var p=plan;
-    if(!confirm("Se cambiará el campo «"+p.o.l+"» a «"+(p.v||"vacío")+"» en "+p.cambian.length+" registro(s). ¿Continuar?")) return;
+    if(modoAcceso!=="admin" || !plan || !plan.nMod) return;
+    var p=plan, activas=p.items.filter(function(it){ return it.cambian.length; });
+    var resumen=activas.map(function(it){ return "• "+it.c.l+" → «"+(it.c.v||"vacío")+"»: "+pl(it.cambian.length,"registro","registros"); }).join("\n");
+    if(!confirm("Se aplicarán "+pl(activas.length,"corrección","correcciones")+" en "+pl(p.nMod,"registro","registros")+":\n"+resumen+"\n\n¿Continuar?")) return;
     if($("cb-respaldo").checked && registros.length) respaldoPrevio("Respaldo_antes_de_correccion_en_bloque_");
     var ahora=new Date().toISOString(), quien=operadorActual();
-    p.cambian.forEach(function(r){ moverApi.setV(r,p.o.k,p.v); r.modificadoEn=ahora; r.modificadoPor=quien; });
+    p.items.forEach(function(it){ it.cambian.forEach(function(r){ moverApi.setV(r,it.c.k,it.c.v); }); });
+    Object.keys(p.uni).forEach(function(id){ p.uni[id].modificadoEn=ahora; p.uni[id].modificadoPor=quien; });
     persistir(); refrescarPanelesRegistros();
-    registrarActividad("edicion","corrección en bloque · "+p.o.k+" en "+p.cambian.length+" registros");
+    registrarActividad("edicion","corrección en bloque · "+activas.map(function(it){ return it.c.k; }).join(", ")+" en "+p.nMod+" registros");
     if(carpetaHandle) sincronizarCarpeta(false);
-    pintar();
-    $("cb-msg").textContent="Listo: "+p.cambian.length+" registro(s) modificados en el campo «"+p.o.l+"».";
+    // La lista se vacía; los registros siguen marcados y a la vista aunque ya no coincidan con los filtros (cambió su fecha de edición).
+    lista=[]; limpiarConstructor(); pintarLista(); llenar(); $("cb-vermarc").checked=true; pintar();
+    $("cb-msg").textContent="Listo: "+pl(activas.length,"corrección aplicada","correcciones aplicadas")+" en "+pl(p.nMod,"registro","registros")+". Siguen marcados (casilla «Ver solo los marcados») por si quieres armar otra lista.";
   });
 }
 iniciarBloque();

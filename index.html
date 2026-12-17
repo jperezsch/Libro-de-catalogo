@@ -847,10 +847,54 @@
   .fila-pdf{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14.5px;}
   .fila-pdf:last-child{border-bottom:none;}
   .fila-pdf-nombre{flex:1;min-width:0;overflow-wrap:anywhere;}
+  #vt{position:fixed;inset:0;z-index:9000;background:var(--paper);display:flex;flex-direction:column;}
+  #vt.oculto{display:none;}
+  .vt-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px var(--gutter);background:var(--ink);color:var(--paper);border-bottom:3px solid var(--accent);}
+  .vt-cab strong{font-family:var(--serif);font-size:18px;font-weight:600;}
+  .vt-cab .vt-info{font-size:13px;opacity:.92;flex:1;min-width:200px;}
+  .vt-cab .ayuda-btn{background:var(--paper);color:var(--ink);}
+  .vt-aviso,.vt-nota{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px var(--gutter);font-size:13.5px;background:var(--warn-soft);color:var(--warn);}
+  .vt-aviso.ok{background:var(--accent-soft);color:var(--accent);}
+  .vt-nota{background:#e1f0dc;color:#2f5f25;}
+  #vt .ayuda-panel{margin:0;border-radius:0;}
+  .vt-barra{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px var(--gutter);border-bottom:1px solid var(--line);}
+  .vt-barra input[type=search]{min-width:230px;}
+  .vt-barra label{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;}
+  .vt-panel{padding:8px var(--gutter) 10px;background:var(--paper-2);border-bottom:1px solid var(--line);max-height:34vh;overflow:auto;font-size:13.5px;}
+  .vt-panel .vt-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;}
+  .vt-panel input,.vt-panel select{width:auto;flex:0 1 260px;min-width:160px;max-width:320px;}
+  .vt-chip{display:inline-block;margin:3px 5px 0 0;padding:2px 9px;border:1px solid var(--line-fuerte);border-radius:7px;background:#fff;cursor:pointer;font-size:13px;color:var(--ink);}
+  .vt-chip.act{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .vt-chip.vacio{font-style:italic;}
+  .vt-scroll{flex:1;overflow:auto;background:#fff;position:relative;outline:none;}
+  #vt-tabla{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px;}
+  #vt-tabla th,#vt-tabla td{height:28px;padding:0 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;text-align:left;cursor:default;}
+  #vt-tabla th{position:sticky;top:0;z-index:3;background:var(--paper-2);font-weight:600;cursor:pointer;}
+  #vt-tabla th.vt-fil{background:var(--accent-soft);}
+  #vt-tabla .vt-ico{opacity:.65;font-size:11px;}
+  #vt-tabla .vt-s1,#vt-tabla .vt-s2{position:sticky;z-index:2;}
+  #vt-tabla .vt-s1{left:0;}
+  #vt-tabla th.vt-s1,#vt-tabla th.vt-s2{z-index:4;}
+  #vt-tabla .vt-s2{border-right:2px solid var(--line-fuerte);}
+  #vt-tabla td.vac.on{background:var(--warn-soft);}
+  #vt-tabla td.cor{background:#d6ecd0;box-shadow:inset 0 0 0 2px #4d8a3f;}
+  #vt-tabla td.sel{outline:2px solid #3b6f8f;outline-offset:-2px;}
+  #vt-tabla td.vt-esp{height:auto;padding:0;border:0;}
+  .vt-msg{padding:6px var(--gutter);font-size:13px;color:var(--ink-soft);border-top:1px solid var(--line);min-height:32px;background:var(--paper);}
 </style>
 </head>
 <body class="sin-sesion">
 
+<div id="vt" class="oculto" role="dialog" aria-modal="true" aria-labelledby="vt-titulo">
+  <div class="vt-cab"><strong id="vt-titulo">Tabla de registros</strong><span class="vt-info" id="vt-info"></span><button type="button" class="ayuda-btn" data-ayuda="vt-ayuda-panel" aria-label="Ayuda" title="Ayuda">?</button><button type="button" class="btn small" id="vt-cerrar">Cerrar ✕</button></div>
+  <div class="ayuda-panel oculto" id="vt-ayuda-panel">Muestra los registros de este navegador en una tabla, para revisar vacíos y valores raros de toda la colección. Solo se lee: no se edita aquí. Las columnas son las de Exportar datos (se cambian en Sistema, Gestión de datos, Exportar datos). Las celdas sin dato se ven en amarillo. Toca el título de una columna para ordenarla o filtrarla por sus valores distintos, con cuántas veces aparece cada uno (así se ven juntas las variantes de un nombre y los valores que aparecen una sola vez). Un clic selecciona una celda; doble clic, o Enter, abre ese registro en modo edición, en el campo de la celda. La tabla muestra lo que tiene este navegador: si la Carpeta local tiene registros más nuevos, el aviso de arriba permite actualizarlos.</div>
+  <div class="vt-aviso oculto" id="vt-aviso"><span id="vt-aviso-txt"></span><button type="button" class="btn small" id="vt-actualizar">Actualizar</button></div>
+  <div class="vt-nota oculto" id="vt-nota"><span id="vt-nota-txt"></span><button type="button" class="btn small" id="vt-nota-a"></button><button type="button" class="btn small" id="vt-nota-b">Quitar resaltado</button></div>
+  <div class="vt-barra"><input type="search" class="nav" id="vt-q" placeholder="Buscar en la tabla" autocomplete="off"><label><input type="checkbox" id="vt-vac" checked> Resaltar vacíos</label><span id="vt-fil"></span><button type="button" class="btn tenue small oculto" id="vt-sinfil">Quitar filtros y orden</button></div>
+  <div class="vt-panel oculto" id="vt-panel"></div>
+  <div class="vt-scroll" id="vt-scroll" tabindex="0"><table id="vt-tabla"></table></div>
+  <div class="vt-msg" id="vt-msg">Toca el título de una columna para ordenar o filtrar. Doble clic en una celda abre el registro.</div>
+</div>
 <div id="pantalla-inicio" role="dialog" aria-modal="true" aria-labelledby="inicio-titulo">
   <div class="inicio-caja">
     <img class="inicio-icono" src="data:image/png;base64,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" alt="" width="104" height="104">
@@ -1645,7 +1689,7 @@
 <script>
 (function(){
 "use strict";
-var APP_VERSION = "v0.9.104";
+var APP_VERSION = "v0.9.105";
 var LS_PREFIX = "libroCatalogo_";
 var DB_NAME = "libroCatalogoDB", DB_STORE = "registros";
 
@@ -5515,6 +5559,7 @@ function montarPanelRegistros(cont){
     var abiertoC = false;   // en Consultas la lista vive en el bloque Resultados
     var listaC = resultadosConsulta();
     var hc='<div class="barra-activo"><span class="badge-modo badge-modo-consulta">Consulta</span><span class="chip-activo"><span class="chip-titulo">Consulta actual</span>'+resumenConsultaHtml(listaC)+'</span>';
+    if(modoAcceso==="admin") hc+='<button type="button" class="btn small btn-ver-tabla" title="Ver los registros de la consulta en una tabla">▦ Ver como tabla</button>';
     hc+='</div>';
     if(abiertoC){
       hc+='<div class="desplegable-registros"><div class="lista-scroll">';
@@ -5530,6 +5575,8 @@ function montarPanelRegistros(cont){
     igualarBarraActivo(cont);
     var tg=cont.querySelector(".btn-toggle-lista");
     if(tg) tg.onclick=function(){ cont.setAttribute("data-abierto", abiertoC?"0":"1"); montarPanelRegistros(cont); };
+    var vtc=cont.querySelector(".btn-ver-tabla");
+    if(vtc) vtc.onclick=function(){ abrirTabla({lista:resultadosConsulta()}); };
     cont.querySelectorAll(".fila-registro").forEach(function(fila){
       fila.querySelector(".btn-consultar-registro").onclick=function(){ mostrarFichaConsulta(fila.getAttribute("data-id"), idsHermanos(fila,".fila-registro")); };
     });
@@ -5552,6 +5599,7 @@ function montarPanelRegistros(cont){
     if(filtrados.length>LIM_LISTA) filtrados = filtrados.slice(0,LIM_LISTA);
     html += '<div class="desplegable-registros">';
     html += '<input type="search" class="nav input-filtro-registros" placeholder="Buscar por campo, entrada, catálogo, taxón, localidad, colector…" value="'+escapeHtml(filtroRegistros)+'">';
+    if(modoAcceso==="admin") html += '<div style="padding:4px 0 6px"><button type="button" class="btn small btn-ver-tabla" title="Ver todos los registros en una tabla, para revisar vacíos y anomalías">▦ Ver como tabla</button></div>';
     html += '<div class="lista-scroll">';
     if(!registros.length) html += '<p class="nota" style="padding:8px;">Todavía no hay registros cargados.</p>';
     else if(!filtrados.length) html += '<p class="nota" style="padding:8px;">Ningún registro coincide con la búsqueda.</p>';
@@ -5590,6 +5638,8 @@ function montarPanelRegistros(cont){
   if(editarActivoBtn) editarActivoBtn.onclick = function(){ if(idActivo===null) return; cont.setAttribute("data-abierto","0"); filtroRegistros=""; editarRegistro(idActivo); };
   var duplicarActivoBtn = cont.querySelector(".btn-duplicar-activo");
   if(duplicarActivoBtn) duplicarActivoBtn.onclick = function(){ if(idActivo===null) return; accionDuplicarComoNuevo(); };
+  var vtBtn = cont.querySelector(".btn-ver-tabla");
+  if(vtBtn) vtBtn.onclick = function(){ var q=filtroRegistros; cont.setAttribute("data-abierto","0"); filtroRegistros=""; montarPanelRegistros(cont); abrirTabla({q:q}); };
   var filtroInput = cont.querySelector(".input-filtro-registros");
   if(filtroInput){
     filtroInput.addEventListener("input", function(){
@@ -5886,6 +5936,7 @@ var carpetaHandle = null;       // carpeta elegida por el usuario (FileSystemDir
 var carpetaEstado = "sin";      // "sin" | "ok" | "permiso"
 var indiceArchivos = null;      // id de registro -> nombre del archivo en Registros/
 var modArchivo = {};            // id de registro -> modificadoEn del archivo
+var ultimaRevisionCarpeta = 0;   // hora de la última comparación con la Carpeta local
 var pendientesCarpeta = [];     // registros de la carpeta más nuevos (o ausentes) respecto del navegador
 var avisoIgnorado = false;
 var ultimaEscritura = "";
@@ -6008,7 +6059,7 @@ async function revisarCarpeta(){
     var local=registroPorId(o.id);
     return !local || (o.modificadoEn||"") > (local.modificadoEn||"");
   });
-  avisoIgnorado=false;
+  avisoIgnorado=false; ultimaRevisionCarpeta=Date.now();
   return pendientesCarpeta.length;
 }
 function fusionarRegistros(lista){
@@ -10652,7 +10703,7 @@ function iniciarBloque(){
   var det=document.getElementById("sub-bloque"); if(!det) return;
   // sel = registros marcados (por id); se mantienen aunque cambien los filtros o los valores de los registros.
   // lista = correcciones por aplicar {k, l, v, solo, act}; se aplican todas juntas a los marcados.
-  var sel=new Set(), tCuenta=null, plan=null, lista=[];
+  var sel=new Set(), tCuenta=null, plan=null, lista=[], ultimaCorr=null;
   var $=function(i){ return document.getElementById(i); };
   var CAMPOS_CATALOGO=["catalogo","institucionAcronimo","coleccionAcronimo"];
   var campoK=function(){ return $("cb-campo").getAttribute("data-valor"); };
@@ -10839,6 +10890,9 @@ function iniciarBloque(){
     if(!confirm("Se aplicarán "+pl(activas.length,"corrección","correcciones")+" en "+pl(p.nMod,"registro","registros")+":\n"+resumen+"\n\n¿Continuar?")) return;
     if($("cb-respaldo").checked && registros.length) respaldoPrevio("Respaldo_antes_de_correccion_en_bloque_");
     var ahora=new Date().toISOString(), quien=operadorActual();
+    var mapaC={}, idsC={};   // para la vista de tabla: celdas corregidas y su valor anterior
+    p.items.forEach(function(it){ it.cambian.forEach(function(r){ (mapaC[r.id]||(mapaC[r.id]={}))[it.c.k]=valorActual(r,it.c.k); idsC[r.id]=1; }); });
+    ultimaCorr={ids:idsC, mapa:mapaC};
     p.items.forEach(function(it){ it.cambian.forEach(function(r){ moverApi.setV(r,it.c.k,it.c.v); }); });
     Object.keys(p.uni).forEach(function(id){ p.uni[id].modificadoEn=ahora; p.uni[id].modificadoPor=quien; });
     persistir(); refrescarPanelesRegistros();
@@ -10846,10 +10900,315 @@ function iniciarBloque(){
     if(carpetaHandle) sincronizarCarpeta(false);
     // La lista se vacía; los registros siguen marcados y a la vista aunque ya no coincidan con los filtros (cambió su fecha de edición).
     lista=[]; limpiarConstructor(); pintarLista(); llenar(); $("cb-vermarc").checked=true; pintar();
-    $("cb-msg").textContent="Listo: "+pl(activas.length,"corrección aplicada","correcciones aplicadas")+" en "+pl(p.nMod,"registro","registros")+". Siguen marcados (casilla «Ver solo los marcados») por si quieres armar otra lista.";
+    $("cb-msg").innerHTML='<p>Listo: '+pl(activas.length,"corrección aplicada","correcciones aplicadas")+' en '+pl(p.nMod,"registro","registros")+'. Siguen marcados (casilla «Ver solo los marcados») por si quieres armar otra lista.</p><p><button type="button" class="btn small" id="cb-ver-tabla">▦ Ver en tabla</button> <span class="nota">Abre los registros corregidos con las celdas modificadas destacadas, para comprobar el resultado.</span></p>';
   });
+  $("cb-msg").addEventListener("click", function(e){ if(e.target.closest("#cb-ver-tabla") && ultimaCorr) abrirTabla({ids:ultimaCorr.ids, mapa:ultimaCorr.mapa}); });
 }
+// ---------- Vista de tabla (solo administrador) ----------
+// Réplica tabular de los registros del navegador, para revisar vacíos y anomalías en toda la colección. Es de solo lectura:
+// un doble clic lleva al campo en el formulario de edición. Solo se dibujan las filas visibles (altura fija), así que una
+// colección grande se recorre sin problemas. Las columnas son las de Exportar datos.
+var VT={abierta:false, origen:"todos", ids:null, mapa:null, consulta:null, base:[], cols:[], claves:[], anchos:[], sig:"", cache:{}, filtros:{}, orden:-1, sd:1, q:"", qOk:null, qDe:"", vac:true, sel:null, idx:[], ini:-1, fin:-1, top:0, pj:-1, vOrden:"az", vBusca:"", vVals:[], vUni:[], sinCol:[], timerQ:null, raf:0};
+var VT_FILA=28, VT_BUF=14, VT_COLL=new Intl.Collator("es",{numeric:true,sensitivity:"base"});
+function vtEl(id){ return document.getElementById(id); }
+// Clave del campo del registro que muestra una columna (r.campo), igual al data-f del formulario. "" si la columna es calculada.
+function vtClave(c){
+  if(c._k!==undefined) return c._k;
+  var k="", m=String(c[1]).match(/^function\s*\w*\s*\(\s*r\s*\)\s*\{\s*return\s+r\.(\w+)\s*;?\s*\}$/);
+  if(m) k=m[1]; else if(c[0]==="N.º de catálogo") k="catalogo";
+  c._k=k; return k;
+}
+function vtAnchoCol(c,i){
+  var n=c[0]; if(i===0) return 132; if(c[2]==="n") return 92;
+  if(/Observaciones|Comentarios|Localidad|Publicación|PDF|Nombre|Proyecto|Asociaciones|Motivo/.test(n)) return 230;
+  if(/^(Fecha|Hora|Sexo|Machos|Hembras|Juveniles|Latitud|Longitud|Estado)/.test(n)) return 112;
+  return 144;
+}
+function vtColumnas(){
+  if(!expOrden) expCargar();
+  var r=[];
+  expOrden.forEach(function(n){
+    if(expOff[n] || expEsVacio(n)) return;
+    var c=CONS_COLUMNAS.filter(function(x){ return x[0]===n; })[0]; if(c) r.push(c);
+  });
+  VT.sinCol=[];
+  if(VT.mapa){   // los campos corregidos que no estén entre las columnas elegidas se agregan al final
+    var claves={}, tiene={};
+    Object.keys(VT.mapa).forEach(function(id){ Object.keys(VT.mapa[id]).forEach(function(k){ claves[k]=1; }); });
+    r.forEach(function(c){ tiene[vtClave(c)]=1; });
+    Object.keys(claves).forEach(function(k){
+      if(tiene[k]) return;
+      var c=CONS_COLUMNAS.filter(function(x){ return vtClave(x)===k; })[0];
+      if(c) r.push(c); else VT.sinCol.push(k);
+    });
+  }
+  return r;
+}
+function vtVal(c,r){ var v=c[1](r); if(v==null) return ""; if(typeof v!=="string") v=String(v); return v.trim()==="" ? "" : v; }
+// Valores de una columna para toda la base (se calculan una vez y quedan en caché)
+function vtCol(j){
+  if(!VT.cache[j]){
+    var c=VT.cols[j], b=VT.base, a=new Array(b.length);
+    for(var i=0;i<b.length;i++){ try{ a[i]=vtVal(c,b[i]); }catch(e){ a[i]=""; } }
+    VT.cache[j]=a;
+  }
+  return VT.cache[j];
+}
+function vtCargarBase(){
+  var todos=registrosRecientesPrimero(registros), porId={};
+  registros.forEach(function(r){ porId[r.id]=r; });
+  if(VT.origen==="consulta" && VT.consulta) VT.base=VT.consulta.map(function(r){ return porId[r.id]; }).filter(Boolean);
+  else if(VT.origen==="ids" && VT.ids) VT.base=todos.filter(function(r){ return VT.ids[r.id]; });
+  else VT.base=todos;
+  VT.cache={}; VT.qOk=null; VT.qDe="";
+}
+function vtQ(){
+  if(!VT.q) return null;
+  if(VT.qOk && VT.qDe===VT.q) return VT.qOk;
+  var b=VT.base, a=new Uint8Array(b.length);
+  for(var i=0;i<b.length;i++) a[i]=registroCoincideFiltro(b[i],VT.q) ? 1 : 0;
+  VT.qOk=a; VT.qDe=VT.q; return a;
+}
+// Índices de la base que pasan la búsqueda y los filtros de columna (salvo el de la columna «excl»)
+function vtFiltrar(excl){
+  var b=VT.base, out=[], q=vtQ(), fs=VT.filtros, js=Object.keys(fs).filter(function(j){ return +j!==excl && fs[j].size; });
+  var cc=js.map(function(j){ return vtCol(+j); }), i, k, ok;
+  for(i=0;i<b.length;i++){
+    if(q && !q[i]) continue;
+    ok=true;
+    for(k=0;k<js.length;k++){ if(!fs[js[k]].has(cc[k][i])){ ok=false; break; } }
+    if(ok) out.push(i);
+  }
+  return out;
+}
+function vtOrdenar(ix){
+  if(VT.orden<0) return ix;
+  var j=VT.orden, a=vtCol(j), num=VT.cols[j][2]==="n", d=VT.sd;
+  ix.sort(function(x,y){
+    var u=a[x], v=a[y], r;
+    if(u==="" && v==="") return x-y;
+    if(u==="") return 1;
+    if(v==="") return -1;
+    if(num){ var p=parseFloat(u), q=parseFloat(v); r=(isNaN(p)||isNaN(q)) ? VT_COLL.compare(u,v) : p-q; }
+    else r=VT_COLL.compare(u,v);
+    return r ? r*d : x-y;
+  });
+  return ix;
+}
+function vtRecalcular(){
+  VT.idx=vtOrdenar(vtFiltrar(-1)); VT.ini=-1;
+  vtThead(); vtInfo(); vtFiltrosChips(); vtCuerpo(true);
+  vtEl("vt-sinfil").classList.toggle("oculto", !(Object.keys(VT.filtros).some(function(j){ return VT.filtros[j].size; }) || VT.orden>-1 || VT.q));
+}
+function vtInfo(){
+  var et=VT.origen==="consulta" ? "Consulta actual" : VT.origen==="ids" ? "Registros corregidos" : "Toda la colección";
+  vtEl("vt-info").textContent=et+" · "+VT.idx.length+" de "+VT.base.length+" registros · "+VT.cols.length+" columnas";
+}
+function vtThead(){
+  var t=vtEl("vt-tabla").tHead; if(!t) return;
+  var h="<tr>";
+  VT.cols.forEach(function(c,j){
+    var f=VT.filtros[j] && VT.filtros[j].size, o=VT.orden===j;
+    h+='<th data-j="'+j+'" class="'+(j===0?"vt-s1":j===1?"vt-s2":"")+(f?" vt-fil":"")+'"'+(j===1?' style="left:'+VT.anchos[0]+'px"':'')+' title="'+escapeHtml(c[0])+'">'+escapeHtml(c[0])+' <span class="vt-ico">'+(o ? (VT.sd>0?"▲":"▼") : f ? "●" : "▾")+'</span></th>';
+  });
+  t.innerHTML=h+"</tr>";
+}
+function vtFiltrosChips(){
+  var h="";
+  Object.keys(VT.filtros).forEach(function(j){ var s=VT.filtros[j]; if(s.size) h+='<button type="button" class="vt-chip act" data-qj="'+j+'" title="Quitar este filtro">'+escapeHtml(VT.cols[+j][0])+' · '+s.size+' ✕</button>'; });
+  vtEl("vt-fil").innerHTML=h;
+}
+function vtDibujarTodo(){
+  var tabla=vtEl("vt-tabla"), suma=0, h="<colgroup>";
+  VT.anchos=VT.cols.map(function(c,i){ return vtAnchoCol(c,i); });
+  VT.anchos.forEach(function(a){ suma+=a; h+='<col style="width:'+a+'px">'; });
+  tabla.style.width=suma+"px";
+  tabla.innerHTML=h+'</colgroup><thead></thead><tbody></tbody>';
+  vtRecalcular();
+}
+// Dibuja las filas visibles más un margen; las demás se reemplazan por dos filas espaciadoras
+function vtCuerpo(forzar){
+  var sc=vtEl("vt-scroll"), n=VT.idx.length, nc=VT.cols.length;
+  var vis=Math.ceil(sc.clientHeight/VT_FILA)+2, primera=Math.floor(sc.scrollTop/VT_FILA);
+  if(!forzar && VT.ini>-1 && VT.ini<=Math.max(0,primera-2) && VT.fin>=Math.min(n,primera+vis+2)) return;
+  var ini=Math.max(0,primera-VT_BUF), fin=Math.min(n,primera+vis+VT_BUF);
+  VT.ini=ini; VT.fin=fin;
+  var h="", k, j, bi, r, v, cl, cache=[], tit;
+  for(j=0;j<nc;j++) cache.push(VT.cache[j]||null);
+  if(ini>0) h+='<tr><td class="vt-esp" colspan="'+nc+'" style="height:'+(ini*VT_FILA)+'px"></td></tr>';
+  for(k=ini;k<fin;k++){
+    bi=VT.idx[k]; r=VT.base[bi]; h+='<tr data-b="'+bi+'">';
+    for(j=0;j<nc;j++){
+      v=cache[j] ? cache[j][bi] : vtVal(VT.cols[j],r);
+      cl=(j===0?"vt-s1 ":j===1?"vt-s2 ":"");
+      tit="";
+      if(v==="") cl+="vac"+(VT.vac?" on":"");
+      if(VT.mapa && VT.mapa[r.id] && VT.claves[j] && VT.mapa[r.id][VT.claves[j]]!==undefined){
+        cl+=" cor"; var ant=VT.mapa[r.id][VT.claves[j]]; tit=' title="Corregido. Valor anterior: '+(ant===""?'(vacío)':'«'+escapeHtml(ant.length>120?ant.slice(0,120)+"…":ant)+'»')+'"';
+      } else if(v.length>22) tit=' title="'+escapeHtml(v.length>300?v.slice(0,300)+"…":v)+'"';
+      if(VT.sel && VT.sel.b===bi && VT.sel.j===j) cl+=" sel";
+      h+='<td data-j="'+j+'" class="'+cl+'"'+(j===1?' style="left:'+VT.anchos[0]+'px"':'')+tit+'>'+escapeHtml(v)+'</td>';
+    }
+    h+='</tr>';
+  }
+  if(fin<n) h+='<tr><td class="vt-esp" colspan="'+nc+'" style="height:'+((n-fin)*VT_FILA)+'px"></td></tr>';
+  if(!n) h='<tr><td class="vt-esp" colspan="'+nc+'" style="height:auto;padding:14px 10px;white-space:normal">Ningún registro coincide con la búsqueda y los filtros.</td></tr>';
+  vtEl("vt-tabla").tBodies[0].innerHTML=h;
+}
+// ---- valores distintos de una columna (filtro tipo Excel) ----
+function vtPanel(j){
+  var p=vtEl("vt-panel");
+  if(VT.pj===j && !p.classList.contains("oculto")){ vtCerrarPanel(); return; }
+  VT.pj=j; VT.vBusca="";
+  var c=VT.cols[j], f=VT.filtros[j] && VT.filtros[j].size;
+  p.innerHTML='<div class="vt-fila"><strong>Columna: '+escapeHtml(c[0])+'</strong>'
+    +'<button type="button" class="btn small" data-a="az">Ordenar A a Z</button><button type="button" class="btn small" data-a="za">Z a A</button>'
+    +'<button type="button" class="btn tenue small" data-a="sinorden">Quitar orden</button><button type="button" class="btn tenue small" data-a="sinfiltro">Quitar filtro de la columna</button>'
+    +'<button type="button" class="btn tenue small" data-a="cerrar">Cerrar ✕</button></div>'
+    +'<div class="vt-fila"><input type="search" class="nav" id="vt-vbusca" placeholder="Buscar entre los valores" autocomplete="off">'
+    +'<select class="nav" id="vt-vorden"><option value="az"'+(VT.vOrden==="az"?" selected":"")+'>Valores de A a Z</option><option value="fr"'+(VT.vOrden==="fr"?" selected":"")+'>Más frecuentes primero</option></select>'
+    +'<button type="button" class="btn tenue small" data-a="unicos" id="vt-unic">Solo los que aparecen una vez</button></div>'
+    +'<div id="vt-chips"></div>';
+  p.classList.remove("oculto");
+  vtPanelChips();
+}
+function vtCerrarPanel(){ vtEl("vt-panel").classList.add("oculto"); VT.pj=-1; }
+function vtPanelChips(){
+  var j=VT.pj; if(j<0) return;
+  var a=vtCol(j), ix=vtFiltrar(j), cnt=new Map(), i, v, set=VT.filtros[j]||new Set();
+  for(i=0;i<ix.length;i++){ v=a[ix[i]]; cnt.set(v,(cnt.get(v)||0)+1); }
+  var nVac=cnt.get("")||0; cnt.delete("");
+  var vals=Array.from(cnt.keys()), total=vals.length;
+  VT.vUni=vals.filter(function(x){ return cnt.get(x)===1; });
+  if(VT.vBusca){ var nq=normTxt(VT.vBusca); vals=vals.filter(function(x){ return normTxt(x).indexOf(nq)>-1; }); }
+  if(VT.vOrden==="fr") vals.sort(function(x,y){ return cnt.get(y)-cnt.get(x) || VT_COLL.compare(x,y); }); else vals.sort(VT_COLL.compare);
+  VT.vVals=vals.slice(0,300);
+  var h="";
+  if(nVac && !VT.vBusca) h+='<span class="vt-chip vacio'+(set.has("")?" act":"")+'" data-i="-1">(vacíos) · '+nVac+'</span>';
+  VT.vVals.forEach(function(x,k){ h+='<span class="vt-chip'+(set.has(x)?" act":"")+'" data-i="'+k+'">'+escapeHtml(x.length>70?x.slice(0,70)+"…":x)+' · '+cnt.get(x)+'</span>'; });
+  h+='<p class="nota" style="margin:8px 0 0">'+pl(total,"valor distinto","valores distintos")+(vals.length>300?"; se muestran 300, escribe para acotar":"")+(VT.vBusca?"; "+vals.length+" coinciden con la búsqueda":"")+". Toca uno o varios para filtrar la tabla.</p>";
+  vtEl("vt-chips").innerHTML=h;
+  var bu=vtEl("vt-unic"); if(bu){ bu.textContent="Solo los que aparecen una vez ("+VT.vUni.length+")"; bu.disabled=!VT.vUni.length; }
+}
+// ---- abrir, cerrar y actualizar ----
+function abrirTabla(op){
+  if(modoAcceso!=="admin") return;
+  op=op||{};
+  var nuevo=!!(op.lista || op.ids || op.mapa);
+  VT.origen=op.ids ? "ids" : op.lista ? "consulta" : "todos";
+  VT.ids=op.ids||null; VT.mapa=op.mapa||null; VT.consulta=op.lista||null;
+  vtCargarBase();
+  VT.cols=vtColumnas(); VT.claves=VT.cols.map(vtClave);
+  var sig=VT.cols.map(function(c){ return c[0]; }).join("|");
+  if(nuevo || sig!==VT.sig){ VT.filtros={}; VT.orden=-1; VT.sd=1; VT.sel=null; VT.top=0; VT.q=""; }
+  VT.sig=sig;
+  if(op.q){ VT.q=op.q; VT.top=0; }
+  vtEl("vt-q").value=VT.q; vtEl("vt-vac").checked=VT.vac;
+  vtCerrarPanel();
+  vtEl("vt").classList.remove("oculto"); document.body.style.overflow="hidden";
+  vtAviso(); vtNota(); vtDibujarTodo();
+  vtEl("vt-scroll").scrollTop=VT.top; vtCuerpo(true);
+  vtEl("vt-scroll").focus();
+  vtEl("vt-msg").textContent="Toca el título de una columna para ordenar o filtrar. Un clic selecciona una celda; doble clic o Enter abre el registro en modo edición.";
+  if(carpetaHandle && carpetaEstado==="ok"){ revisarCarpeta().then(vtAviso).catch(function(){}); }
+}
+function vtCerrar(){
+  if(vtEl("vt").classList.contains("oculto")) return;
+  VT.top=vtEl("vt-scroll").scrollTop; vtEl("vt").classList.add("oculto"); document.body.style.overflow=""; VT.abierta=false;
+}
+function vtAviso(){
+  var av=vtEl("vt-aviso"), tx=vtEl("vt-aviso-txt"), b=vtEl("vt-actualizar");
+  VT.abierta=!vtEl("vt").classList.contains("oculto");
+  if(!carpetaHandle){ tx.textContent="Sin Carpeta local conectada: se muestran los registros de este navegador."; b.classList.add("oculto"); av.classList.remove("ok","oculto"); return; }
+  if(carpetaEstado!=="ok"){ tx.textContent="La Carpeta local necesita tu permiso: no se pudo comparar con ella. Reconéctala en Sistema, Carpeta local."; b.classList.add("oculto"); av.classList.remove("ok","oculto"); return; }
+  var n=pendientesCarpeta.length, hora="";
+  try{ if(ultimaRevisionCarpeta) hora=new Date(ultimaRevisionCarpeta).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"}); }catch(e){}
+  b.classList.remove("oculto"); av.classList.remove("oculto");
+  if(n){ tx.textContent="La Carpeta local tiene "+pl(n,"registro más nuevo o ausente","registros más nuevos o ausentes")+" en este navegador. Actualiza para verlos en la tabla."; b.textContent="Actualizar"; av.classList.remove("ok"); }
+  else { tx.textContent="Este navegador está al día con la Carpeta local"+(hora?" (revisada a las "+hora+")":"")+"."; b.textContent="Revisar ahora"; av.classList.add("ok"); }
+}
+async function vtActualizar(){
+  var b=vtEl("vt-actualizar"); b.disabled=true;
+  try{ await actualizarDesdeCarpeta(true); }catch(e){}
+  b.disabled=false; vtRecargar();
+}
+function vtRecargar(){
+  vtCargarBase(); VT.cols=vtColumnas(); VT.claves=VT.cols.map(vtClave); VT.sig=VT.cols.map(function(c){ return c[0]; }).join("|");
+  vtAviso(); vtNota(); vtDibujarTodo(); vtCerrarPanel();
+}
+function vtNota(){
+  var nt=vtEl("vt-nota");
+  if(!VT.mapa){ nt.classList.add("oculto"); return; }
+  var nr=Object.keys(VT.mapa).length, a=vtEl("vt-nota-a");
+  vtEl("vt-nota-txt").textContent=(VT.origen==="ids" ? "Se muestran los "+pl(nr,"registro corregido","registros corregidos")+". " : "Corregidos: "+pl(nr,"registro","registros")+". ")+"Las celdas corregidas están en verde; al pasar el cursor se ve el valor anterior."+(VT.sinCol.length ? " Sin columna en la tabla: "+VT.sinCol.join(", ")+"." : "");
+  a.textContent=VT.origen==="ids" ? "Ver toda la colección" : "Ver solo los corregidos"; a.setAttribute("data-o", VT.origen==="ids" ? "todos" : "ids");
+  nt.classList.remove("oculto");
+}
+// Abre el registro en modo edición, posado en el campo de la celda (si la columna tiene campo propio en el formulario)
+function vtIrA(bi,j){
+  var r=VT.base[bi]; if(!r || modoAcceso!=="admin") return;
+  var k=VT.claves[j], sel=k ? '[data-f="'+k+'"]' : "";
+  vtCerrar();
+  if(sel && document.querySelector(sel)) irADetalleRegistro(r.id, sel); else editarRegistro(r.id);
+}
+function iniciarVistaTabla(){
+  var sc=vtEl("vt-scroll"), tabla=vtEl("vt-tabla");
+  sc.addEventListener("scroll", function(){ if(VT.raf) return; VT.raf=requestAnimationFrame(function(){ VT.raf=0; vtCuerpo(false); }); });
+  window.addEventListener("resize", function(){ if(!vtEl("vt").classList.contains("oculto")) vtCuerpo(true); });
+  vtEl("vt-cerrar").addEventListener("click", vtCerrar);
+  vtEl("vt-actualizar").addEventListener("click", vtActualizar);
+  vtEl("vt-vac").addEventListener("change", function(){ VT.vac=this.checked; vtCuerpo(true); });
+  vtEl("vt-q").addEventListener("input", function(){
+    var v=this.value.trim(); clearTimeout(VT.timerQ);
+    VT.timerQ=setTimeout(function(){ VT.q=v; VT.qOk=null; sc.scrollTop=0; vtRecalcular(); if(VT.pj>-1) vtPanelChips(); }, 220);
+  });
+  vtEl("vt-sinfil").addEventListener("click", function(){ VT.filtros={}; VT.orden=-1; VT.q=""; vtEl("vt-q").value=""; VT.qOk=null; sc.scrollTop=0; vtRecalcular(); if(VT.pj>-1) vtPanelChips(); });
+  vtEl("vt-fil").addEventListener("click", function(e){ var b=e.target.closest("[data-qj]"); if(!b) return; delete VT.filtros[b.getAttribute("data-qj")]; vtRecalcular(); if(VT.pj>-1) vtPanelChips(); });
+  vtEl("vt-nota-a").addEventListener("click", function(){ VT.origen=this.getAttribute("data-o"); vtCargarBase(); VT.filtros={}; VT.orden=-1; vtNota(); vtInfo(); vtDibujarTodo(); sc.scrollTop=0; vtCuerpo(true); });
+  vtEl("vt-nota-b").addEventListener("click", function(){ VT.mapa=null; if(VT.origen==="ids") VT.origen="todos"; vtCargarBase(); vtNota(); vtDibujarTodo(); });
+  tabla.addEventListener("click", function(e){
+    var th=e.target.closest("th"); if(th){ vtPanel(parseInt(th.getAttribute("data-j"),10)); return; }
+    var td=e.target.closest("td"), tr=e.target.closest("tr"); if(!td || !tr || !tr.hasAttribute("data-b")) return;
+    var bi=parseInt(tr.getAttribute("data-b"),10), j=parseInt(td.getAttribute("data-j"),10), r=VT.base[bi];
+    var ant=tabla.querySelector("td.sel"); if(ant) ant.classList.remove("sel");   // sin redibujar, para que el doble clic llegue a la misma celda
+    VT.sel={b:bi,j:j}; td.classList.add("sel");
+    vtEl("vt-msg").textContent="Registro "+(construirCatalogoCompleto(r)||(r.numeroCampo?"campo "+r.numeroCampo:"sin número"))+" · "+VT.cols[j][0]+". Doble clic o Enter abre el registro en modo edición"+(VT.claves[j]?", en este campo.":".");
+  });
+  tabla.addEventListener("dblclick", function(e){
+    var td=e.target.closest("td"), tr=e.target.closest("tr"); if(!td || !tr || !tr.hasAttribute("data-b")) return;
+    vtIrA(parseInt(tr.getAttribute("data-b"),10), parseInt(td.getAttribute("data-j"),10));
+  });
+  sc.addEventListener("keydown", function(e){ if(e.key==="Enter" && VT.sel){ e.preventDefault(); vtIrA(VT.sel.b, VT.sel.j); } });
+  document.addEventListener("keydown", function(e){
+    if(e.key!=="Escape" || vtEl("vt").classList.contains("oculto")) return;
+    if(!vtEl("vt-panel").classList.contains("oculto")) vtCerrarPanel(); else vtCerrar();
+  });
+  var pn=vtEl("vt-panel");
+  pn.addEventListener("click", function(e){
+    var b=e.target.closest("[data-a]"), ch=e.target.closest(".vt-chip"), j=VT.pj;
+    if(b){
+      var a=b.getAttribute("data-a");
+      if(a==="cerrar"){ vtCerrarPanel(); return; }
+      if(a==="az"||a==="za"){ VT.orden=j; VT.sd=(a==="az"?1:-1); }
+      else if(a==="sinorden"){ VT.orden=-1; }
+      else if(a==="sinfiltro"){ delete VT.filtros[j]; }
+      else if(a==="unicos"){ if(VT.vUni.length) VT.filtros[j]=new Set(VT.vUni); }
+      vtRecalcular(); vtPanelChips(); return;
+    }
+    if(ch){
+      var i=parseInt(ch.getAttribute("data-i"),10), v=(i<0) ? "" : VT.vVals[i]; if(v===undefined) return;
+      var s=VT.filtros[j]||(VT.filtros[j]=new Set());
+      if(s.has(v)) s.delete(v); else s.add(v);
+      if(!s.size) delete VT.filtros[j];
+      vtRecalcular(); vtPanelChips();
+    }
+  });
+  pn.addEventListener("input", function(e){ if(e.target.id==="vt-vbusca"){ VT.vBusca=e.target.value.trim(); vtPanelChips(); } });
+  pn.addEventListener("change", function(e){ if(e.target.id==="vt-vorden"){ VT.vOrden=e.target.value; vtPanelChips(); } });
+}
+
 iniciarBloque();
+iniciarVistaTabla();
 
 // ---------- Etiquetas automáticas ----------
 function iniciarEtiquetas(){
